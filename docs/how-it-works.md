@@ -124,6 +124,8 @@ The boot image and the splash also got faster (see [improvements](improvements.m
 
 **Small known gaps:** the system's random seed file stays on the system partition (low risk), and the list of installed programs and the machine's name are readable.
 
+**The private paths are a fixed list.** Anything outside it is written to the unencrypted system partition. A package installed later that keeps secrets somewhere else under `/etc` or `/var` (a VPN client's keys or a database, for example) would store them there unencrypted. The safer rule is the reverse: `/etc` and `/var` are private by default, and only a short list of known-public files stays outside.
+
 Both options with their pros and cons, compared attack by attack, and the security choices along the way: [README, Security](../README.md#security).
 
 ## What changes for the user

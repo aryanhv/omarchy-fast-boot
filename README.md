@@ -36,6 +36,8 @@ Everything here was measured on one laptop, ten years older than the software it
 
 "Omarchy as installed" is the December 4 run on the same laptop with stock settings: Omarchy's default bar and no extra plugins. Its laptop screen was rotated, which slowed Hyprland's start by about 1 s ([what differs](docs/how-i-did-it.md#how-fair-the-comparison-is)). Both sides keep the same encryption cost, default look and apps ([how I did it](docs/how-i-did-it.md)). Desktop 31's first build, stock Omarchy dev with only the big idea below, took about 33 s.
 
+**Part of the gain doesn't need the split.** With the whole system still encrypted, tuning alone took the same laptop from 32.8 s to about 24.7 s, typing excluded ([timings, section A](docs/timings.md#a-stock-baseline-stock-shelljson-stock-folio-file-chooser-and-the-stock-ab-tests): stock baseline 2 on December 4, and the two A22 cold boots on December 6, from the boot logs). Desktop 31 is at about 17.3 s on the same basis: 19.7 s minus about 2.4 s of typing, taking 2.86 s of its 5.25 s "box → unlocked" as key derivation. The stock rows end when the startup cover is gone and Desktop 31's at the reveal, so read the last step as approximate.
+
 ## The big idea: start the system while you type
 
 **Omarchy as installed:** the whole system is encrypted, so the boot waits at the password box.
@@ -161,6 +163,7 @@ Desktop 31 uses three partitions on the same SSD ([how I made room](docs/how-i-d
 - **Secure Boot with your own keys:** the firmware only starts boot files you signed.
 - **One signed boot file** (a unified kernel image, UKI): the kernel, the boot image and the settings in one signed file, so none of them can be swapped on its own.
 - **A code from the TPM on the splash.** The TPM is a small security chip; on my laptop it's built into the CPU. It records a fingerprint of each boot step, and gives a stored secret only to a boot whose fingerprints match the genuine one. The splash turns that secret into a 6-digit code that matches an authenticator app on your phone, so you can check the boot is genuine before you type. No code: don't type.
+  - **Known gap:** an authenticator code depends only on the secret and the time, and the time comes from the laptop's own clock. Someone who can set that clock forward could start the genuine system, record the codes for a later time, and show them on a fake splash then. A fresh challenge from the phone on every boot, answered with the TPM's secret, would close this. Not tested on hardware.
 - **Your password stays the only key to your data.** The TPM never unlocks it.
 - **Optional: a BIOS setup password,** so nobody can switch Secure Boot off. It costs no boot time.
 
@@ -189,6 +192,7 @@ The system stays a normal writable partition, encrypted with a key kept in the T
   - one system partition, no image builder.
 - **Cons:**
   - it relies on the TPM and on strict signing rules: sign only complete boot files, and check that the private data partition is really yours;
+  - the TPM gives out the system key without a PIN. [Fable 5.2's audit](proposals/R01-fable-5.2/fable-5.2-audit.md) rated a similar PIN-less policy in Neon's design critical (S-02, theoretical, not tested), so option B needs its own answer to that finding. Adding a PIN would answer it, but the system could then no longer start while you type;
   - someone with two visits could put back an older copy of parts of the encrypted disk, for example to undo an update. They can't read it or choose what's in it;
   - malware with admin rights while you're logged in can change the system, as on most Linux systems;
   - unlocking with the TPM adds a little time before the system starts (not measured yet);
